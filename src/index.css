@@ -1,0 +1,134 @@
+/* Base reset and styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Theme variables */
+:root {
+  /* Default (Light) Theme */
+  --bg-color: #ffffff;
+  --text-color: #333333;
+  --card-bg: #f8f9fa;
+  --card-border: #e9ecef;
+  --accent-color: #007bff;
+  --priority-low: #28a745;
+  --priority-medium: #ffc107;
+  --priority-high: #dc3545;
+  --progress-bg: #e9ecef;
+  --progress-fill: #007bff;
+  --shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Builder Mode: Vibrant, energetic */
+.theme-builder {
+  --bg-color: #1a1a2e;
+  --text-color: #ffffff;
+  --card-bg: #16213e;
+  --card-border: #0f3460;
+  --accent-color: #ff6b6b;
+  --priority-low: #51cf66;
+  --priority-medium: #ffd43b;
+  --priority-high: #ff3838;
+  --progress-bg: #2d3748;
+  --progress-fill: #ff6b6b;
+  --shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+/* Zen Mode: Soft, calming */
+.theme-zen {
+  --bg-color: #f0f8ff;
+  --text-color: #2c3e50;
+  --card-bg: #e8f4fd;
+  --card-border: #bee5eb;
+  --accent-color: #3498db;
+  --priority-low: #27ae60;
+  --priority-medium: #f39c12;
+  --priority-high: #e74c3c;
+  --progress-bg: #ecf0f1;
+  --progress-fill: #3498db;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* Board container */
+.board {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Progress bar */
+.progress-container {
+  background: var(--progress-bg);
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--progress-fill), #0056b3);
+  transition: width 0.5s ease;
+  box-shadow: 0 0 10px var(--progress-fill);
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 10px var(--progress-fill); }
+  to { box-shadow: 0 0 20px var(--progress-fill); }
+}
+
+/* Theme switcher */
+.theme-switcher {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.theme-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.theme-btn:hover {
+  background: var(--accent-color);
+  color: white;
+}
+
+.task-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.task-card:focus {
+  outline: 2px solid var(--accent-color);
+}
+
+.task-card {
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-card:active {
+  transform: rotate(3deg) scale(1.02); /* Fun "lift" effect during drag */
+}
