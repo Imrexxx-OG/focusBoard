@@ -19,7 +19,6 @@ const TaskCard = ({ task, onUpdate }) => {
     high: 'var(--priority-high)'
   };
 
-  // Merge dnd-kit style with our custom styles
   const mergedStyle = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -31,9 +30,12 @@ const TaskCard = ({ task, onUpdate }) => {
     padding: '16px',
     borderRadius: '8px',
     marginBottom: '10px',
-    cursor: isDragging ? 'grabbing' : 'default', // Changes to grabbing during drag
-    userSelect: isDragging ? 'none' : 'auto', // Prevents text selection while dragging
-    touchAction: 'none' // Improves touch dragging on mobile
+    cursor: isDragging ? 'grabbing' : 'default',
+    userSelect: isDragging ? 'none' : 'auto',
+    touchAction: 'none',
+    display: 'flex',
+    flexDirection: 'column',
+    position: 'relative'
   };
 
   const toggleCompleted = () => {
@@ -48,7 +50,6 @@ const TaskCard = ({ task, onUpdate }) => {
     onUpdate({ ...task, deadline: e.target.value });
   };
 
-  // Optional: Add title/description editing if needed (for now, they're display-only)
   const handleTitleChange = (e) => {
     onUpdate({ ...task, title: e.target.value });
   };
@@ -61,76 +62,100 @@ const TaskCard = ({ task, onUpdate }) => {
     <div
       ref={setNodeRef}
       style={mergedStyle}
-      {...attributes} // Only on root: ARIA and role
+      {...attributes}
       className="task-card"
-      role="button"
+      role="listitem" // Better semantics for sortable list
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') toggleCompleted();
-        // dnd-kit handles arrow keys for keyboard dragging
+        if (e.key === 'Enter') {
+          e.stopPropagation(); // Prevent bubble on key press too
+          toggleCompleted();
+        }
       }}
       aria-label={`Draggable task: ${title}, Priority: ${priority}, Deadline: ${deadline}`}
     >
-      <input
-        type="text"
-        value={title}
-        onChange={handleTitleChange}
-        placeholder="Task title"
-        style={{ fontSize: '1.2em', fontWeight: 'bold', color: priorityColor[priority], border: 'none', background: 'transparent', width: '100%', marginBottom: '8px' }}
-        aria-label="Task title"
-      />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+        <input
+          type="text"
+          value={title}
+          onChange={handleTitleChange}
+          placeholder="Task title"
+          style={{ flex: 1, fontSize: '1.2em', fontWeight: 'bold', color: priorityColor[priority], border: 'none', background: 'transparent', marginRight: '16px' }}
+          aria-label="Task title"
+        />
+        <div
+          style={{
+            cursor: 'grab',
+            fontSize: '1.5em',
+            userSelect: 'none',
+            padding: '4px',
+            background: 'rgba(0,0,0,0.1)',
+            borderRadius: '4px',
+            whiteSpace: 'nowrap'
+          }}
+          {...listeners}
+          aria-label="Drag handle"
+        >
+          ⋮⋮
+        </div>
+      </div>
+
       <textarea
         value={description}
         onChange={handleDescriptionChange}
         placeholder="Description"
-        style={{ width: '100%', border: 'none', background: 'transparent', marginBottom: '8px' }}
+        style={{ width: '100%', border: 'none', background: 'transparent', marginBottom: '8px', resize: 'vertical' }}
         aria-label="Task description"
         rows={2}
       />
-      <label style={{ display: 'block', marginBottom: '4px' }}>
-        Priority:
-        <select value={priority} onChange={handlePriorityChange} aria-label="Priority level" style={{ marginLeft: '4px' }}>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-        </select>
-      </label>
-      <label style={{ display: 'block', marginBottom: '4px' }}>
-        Deadline:
-        <input
-          type="date"
-          value={deadline}
-          onChange={handleDeadlineChange}
-          aria-label="Deadline date"
-          style={{ marginLeft: '4px' }}
-        />
-      </label>
-      <label style={{ display: 'block' }}>
+
+      <div style={{ display: 'flex', gap: '16px', marginBottom: '8px' }}>
+        <label style={{ flex: 1 }}>
+          Priority:
+          <select value={priority} onChange={handlePriorityChange} aria-label="Priority level" style={{ marginLeft: '4px', width: '100%' }}>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <label style={{ flex: 1 }}>
+          Deadline:
+          <input
+            type="date"
+            value={deadline}
+            onChange={handleDeadlineChange}
+            aria-label="Deadline date"
+            style={{ marginLeft: '4px', width: '100%' }}
+          />
+        </label>
+      </div>
+
+      <label 
+        style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          cursor: 'pointer', 
+          userSelect: 'none', 
+          padding: '8px', 
+          borderRadius: '4px', 
+          transition: 'background 0.2s' 
+        }} 
+        onClick={(e) => e.stopPropagation()} // Stop bubble on label click
+        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(0,0,0,0.05)'} // Hover feedback
+        onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+      >
         <input
           type="checkbox"
           checked={completed}
-          onChange={toggleCompleted}
+          onChange={(e) => {
+            e.stopPropagation(); // Stop bubble on checkbox change
+            toggleCompleted();
+          }}
           aria-label="Mark as completed"
+          style={{ marginRight: '8px' }}
         />
         Completed
       </label>
-      {/* Drag handle: Only listeners here for drag initiation */}
-      <div
-        style={{
-          float: 'right',
-          cursor: 'grab',
-          fontSize: '1.5em',
-          userSelect: 'none',
-          padding: '4px',
-          background: 'rgba(0,0,0,0.1)',
-          borderRadius: '4px',
-          marginTop: '-10px' // Aligns nicely
-        }}
-        {...listeners} // Drag events only on handle
-        aria-label="Drag handle"
-      >
-        ⋮⋮
-      </div>
     </div>
   );
 };
